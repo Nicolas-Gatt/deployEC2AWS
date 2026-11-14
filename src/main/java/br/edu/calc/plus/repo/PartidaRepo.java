@@ -25,9 +25,9 @@ public interface PartidaRepo extends JpaRepository<Partida, Integer>{
 
 	Partida findByIdAndUsuarioId(int idPergunta, Integer idUser);
 
-	
-	@Query("select new "+src+"RankingDTO(p.usuario.id, p.usuario.nome, sum(p.bonificacao) as tot, count(p), sum(p.tempo)) "
-			+ " from Partida p group by p.usuario.nome order by tot desc")
+
+	@Query("select new "+src+"RankingDTO(p.usuario.id, p.usuario.nome, sum(p.bonificacao) as tot, count(p), sum(p.tempo) as tempoTot) "
+			+ " from Partida p group by p.usuario.id, p.usuario.nome order by tot desc, tempoTot asc")
 	List<RankingDTO> getRanking();
 
    
