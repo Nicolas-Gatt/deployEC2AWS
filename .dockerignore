@@ -1,0 +1,11 @@
+target/
+.git/
+.github/
+.idea/
+.vscode/
+*.iml
+*.md
+02_documentacao/
+03_testes/
+04_manutencao/
+05_entrega_final/
