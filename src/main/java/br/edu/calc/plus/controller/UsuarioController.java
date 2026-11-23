@@ -22,7 +22,7 @@ import br.edu.calc.plus.service.UsuarioService;
 @Controller
 @RequestMapping("/user")
 public class UsuarioController {
-    
+        
     @Autowired
     UsuarioService userService;
     @Autowired
