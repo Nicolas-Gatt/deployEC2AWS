@@ -96,6 +96,10 @@ public class PartidaService {
 			throw new Exception("partida não encontrada ");
 		}
 
+		if (posicao < 1 || posicao > p.getJogoList().size()) {
+			throw new Exception("posição de questão inválida");
+		}
+
 		Jogo j = p.getJogoList().get(posicao - 1);
 		j.setResposta(valor);
 		
@@ -119,9 +123,13 @@ public class PartidaService {
 		if (p == null) {
 			throw new Exception("partida não encontrada ");
 		}
+
+		if (inicio == null) {
+			throw new Exception("horário de início inválido");
+		}
 		
 		long segundos = inicio.until(LocalDateTime.now(), ChronoUnit.SECONDS);
-		p.setTempo( segundos );
+		p.setTempo(Math.max(0, segundos));
 		
 		if (p.getAcertos() == p.getJogoList().size()) {
             p.setBonificacao(p.getBonificacao() * 2);
