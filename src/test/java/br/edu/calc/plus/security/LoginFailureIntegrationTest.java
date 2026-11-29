@@ -55,7 +55,7 @@ class LoginFailureIntegrationTest {
 
     @Test
     void cincoTentativasComSenhaIncorretaSaoRecusadas() throws Exception {
-        // DEF-05: o sistema atual não persiste falhas nem bloqueia a conta na 6ª tentativa (RF04/RNF05).
+
         for (int tentativa = 0; tentativa < 5; tentativa++) {
             mockMvc.perform(post("/login")
                             .with(csrf())

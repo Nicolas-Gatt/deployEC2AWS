@@ -20,7 +20,7 @@ import br.edu.calc.plus.service.JogoService;
 import br.edu.calc.plus.service.PartidaService;
 import br.edu.calc.plus.util.LogadoUtil;
 
-//@PreAuthorize("isAuthenticated()")
+
 @Controller
 @RequestMapping("/ranking")
 public class RankingController {
@@ -38,5 +38,5 @@ public class RankingController {
 
 		return "ranking";
 	}
-	
+
 }

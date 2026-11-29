@@ -20,7 +20,7 @@ import br.edu.calc.plus.service.JogoService;
 import br.edu.calc.plus.service.PartidaService;
 import br.edu.calc.plus.util.LogadoUtil;
 
-//@PreAuthorize("isAuthenticated()")
+
 @Controller
 @RequestMapping("/competicao")
 public class CompeticaoController {
@@ -41,7 +41,7 @@ public class CompeticaoController {
 
 		return "minhasCompeticoes";
 	}
-	
+
 	@GetMapping("/{id}/detalhe")
 	public String detalhePartida(@PathVariable(name = "id", required = false) int id, ModelMap model, Authentication authentication, RedirectAttributes attr) {
 
@@ -54,7 +54,7 @@ public class CompeticaoController {
 			attr.addFlashAttribute("error", e.getMessage());
 			return "redirect:/competicao";
 		}
-		
+
 		model.addAttribute("partida", p);
 
 		return "detalheJogo";
@@ -83,7 +83,7 @@ public class CompeticaoController {
 		model.addAttribute("jogo", p.getJogoList().get(0));
 		model.addAttribute("pergunta", 1);
 		sessao.setAttribute("tempoInicio", LocalDateTime.now());
-		
+
 
 		return "jogar";
 	}
@@ -102,7 +102,7 @@ public class CompeticaoController {
 			int idJogo = Integer.parseInt(idjogo);
 			int numPerg = Integer.parseInt(pergunta);
 			double valor = Double.parseDouble(cpResposta);
-			
+
 			if (numPerg <=0 || numPerg>10) {
 				throw new Exception("Erro na passagem de parâmetro");
 			}
@@ -111,7 +111,7 @@ public class CompeticaoController {
 
 			if (numPerg == 10) {
 				LocalDateTime inicio = (LocalDateTime) sessao.getAttribute("tempoInicio");
-				partidaService.FinalizaPartida(idPartida, idUser, inicio);
+				partidaService.finalizaPartida(idPartida, idUser, inicio);
 				attr.addFlashAttribute("success", "Fim da participação por hoje, Até amanhã");
 				return "redirect:/competicao/"+idPartida+"/detalhe";
 			}

@@ -35,11 +35,8 @@ public class PartidaService {
 	private JogoService jogoService;
 
 	public String getPremioUsers() {
-		try {
-			return Util.formatarMoeda(pDao.getAllBonus());
-		} catch (NullPointerException e) {
-			return Util.formatarMoeda(0);
-		}
+		Double premio = pDao.getAllBonus();
+		return Util.formatarMoeda(premio == null ? 0 : premio);
 	}
 
 	@Transactional
@@ -102,7 +99,7 @@ public class PartidaService {
 
 		Jogo j = p.getJogoList().get(posicao - 1);
 		j.setResposta(valor);
-		
+
 		if (j.isCorrect()) {
             p.addBonus(j.getBonus());
         } else {
@@ -116,7 +113,7 @@ public class PartidaService {
 	}
 
 	@Transactional(rollbackFor = Exception.class)
-	public Partida FinalizaPartida(int idPartida, Integer idUser, LocalDateTime inicio) throws Exception {
+	public Partida finalizaPartida(int idPartida, Integer idUser, LocalDateTime inicio) throws Exception {
 
 		Partida p = pDao.findByIdAndUsuarioId(idPartida, idUser);
 
@@ -127,14 +124,14 @@ public class PartidaService {
 		if (inicio == null) {
 			throw new Exception("horário de início inválido");
 		}
-		
+
 		long segundos = inicio.until(LocalDateTime.now(), ChronoUnit.SECONDS);
 		p.setTempo(Math.max(0, segundos));
-		
+
 		if (p.getAcertos() == p.getJogoList().size()) {
             p.setBonificacao(p.getBonificacao() * 2);
         }
-		
+
 		pDao.save(p);
 
 		return p;
@@ -152,7 +149,7 @@ public class PartidaService {
 	}
 
 	public List<RankingDTO> getRanking() {
-		
+
 		return pDao.getRanking();
 	}
 

@@ -18,10 +18,10 @@ import org.springframework.web.client.RestTemplate;
 
 import br.edu.calc.plus.config.security.user.UserDetailsServiceImpl;
 
-/**
- *
- * @author daves
- */
+
+
+
+
 @Configuration
 @EnableWebSecurity
 @EnableGlobalMethodSecurity(
@@ -30,21 +30,21 @@ import br.edu.calc.plus.config.security.user.UserDetailsServiceImpl;
         jsr250Enabled = true)
 public class SecurityConfiguration extends WebSecurityConfigurerAdapter {
 
-//    @Autowired
-//    PasswordEncoder passwordEncoder;
-    
+
+
+
     @Autowired
     private UserDetailsServiceImpl userDetailsService;
-    
+
     @Autowired
     private PasswordEncoder password;
-    
-    // Configuracoes de recursos estaticos(js, css, imagens, etc.)
+
+
     @Override
     public void configure(WebSecurity web) throws Exception {
-	web.ignoring().antMatchers("/css/**", "/js/**", "/img/**", "/v2/api-docs", 
+	web.ignoring().antMatchers("/css/**", "/js/**", "/img/**", "/v2/api-docs",
                 "/webjars/**", "/configuration/**", "/fonts/**", "/images/**",
-		"/fontAwesome/**", "/swagger-resources/**", "/vendor/**", 
+		"/fontAwesome/**", "/swagger-resources/**", "/vendor/**",
                 "/favicon.ico", "/actuator**", "/actuator/**","/assets/**", "/h2-console/**");
     }
 
@@ -52,27 +52,27 @@ public class SecurityConfiguration extends WebSecurityConfigurerAdapter {
     protected void configure(HttpSecurity http) throws Exception {
         http.authorizeRequests()
                 .antMatchers("/error**","/home","/","/user","/api/data").permitAll()
-//                .antMatchers(HttpMethod.POST, "/user").permitAll()
+
                 .anyRequest().authenticated()
                 .and()
                 .formLogin().permitAll()
                 .loginPage("/login")
                 .failureUrl("/login-error")
-               // .defaultSuccessUrl("/home")
+
                 .and()
                 .logout().permitAll()
                 .logoutRequestMatcher(new AntPathRequestMatcher("/logout")).logoutSuccessUrl("/home")
                 .clearAuthentication(true).invalidateHttpSession(true);
-                
+
     }
-        
+
     @Override
     protected void configure(AuthenticationManagerBuilder builder) throws Exception {
         builder.userDetailsService(userDetailsService)
                 .passwordEncoder(password);
     }
-    
-    
+
+
     @Bean
     public RestTemplate restTemplate(RestTemplateBuilder builder) {
         return builder.build();
