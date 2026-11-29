@@ -6,9 +6,10 @@
 package br.edu.calc.plus.domain;
 
 import java.io.Serializable;
-import java.text.SimpleDateFormat;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Objects;
 
 import javax.persistence.Basic;
 import javax.persistence.CascadeType;
@@ -111,9 +112,7 @@ public class Usuario implements Serializable {
 
 
 	public String getData() {
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-
-        return sdf.format(dataNascimento);
+        return dataNascimento == null ? null : dataNascimento.format(DateTimeFormatter.ISO_LOCAL_DATE);
     }
 
     public Integer getId() {
@@ -190,14 +189,14 @@ public class Usuario implements Serializable {
 
     @Override
     public boolean equals(Object object) {
-        if (!(object instanceof Usuario)) {
+        if (this == object) {
+            return true;
+        }
+        if (object == null || getClass() != object.getClass()) {
             return false;
         }
         Usuario other = (Usuario) object;
-        if ((this.id == null && other.id != null) || (this.id != null && !this.id.equals(other.id))) {
-            return false;
-        }
-        return true;
+        return Objects.equals(id, other.id);
     }
 
     @Override

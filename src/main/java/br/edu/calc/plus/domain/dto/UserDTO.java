@@ -24,7 +24,7 @@ public class UserDTO {
 	@DateTimeFormat(iso = DateTimeFormat.ISO.DATE, pattern = "yyyy-MM-dd")
 	private LocalDate nascimento;
 
-	public Usuario ConvertUsuario() {
+	public Usuario convertUsuario() {
 		return new Usuario(null, nome, login, email, senha, cidade, nascimento);
 	}
 

@@ -21,7 +21,7 @@ import java.util.Date;
 
 public class Util {
 
-    public static Date LocalDateTimeToDate(LocalDateTime dateToConvert) {
+    public static Date localDateTimeToDate(LocalDateTime dateToConvert) {
         return java.sql.Timestamp.valueOf(dateToConvert);
     }
 

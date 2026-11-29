@@ -111,7 +111,7 @@ public class CompeticaoController {
 
 			if (numPerg == 10) {
 				LocalDateTime inicio = (LocalDateTime) sessao.getAttribute("tempoInicio");
-				partidaService.FinalizaPartida(idPartida, idUser, inicio);
+				partidaService.finalizaPartida(idPartida, idUser, inicio);
 				attr.addFlashAttribute("success", "Fim da participação por hoje, Até amanhã");
 				return "redirect:/competicao/"+idPartida+"/detalhe";
 			}

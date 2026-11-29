@@ -27,7 +27,7 @@ public class UsuarioService {
 	@Transactional
 	public void save(@Valid UserDTO usuario) {
 
-		Usuario user = usuario.ConvertUsuario();
+		Usuario user = usuario.convertUsuario();
 
 		uDao.save(user);
 

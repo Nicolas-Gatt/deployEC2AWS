@@ -41,15 +41,15 @@ public enum EOperator {
     }
 
     public double calcular(int v1, int v2) {
-        if (operator == "+") {
+        if ("+".equals(operator)) {
             return v1 + v2;
-        } else if (operator == "/") {
-            return v1 / v2;
+        } else if ("/".equals(operator)) {
+            return v2 == 0 ? 0 : (double) (v1 / v2);
         }
-        if (operator == "*") {
+        if ("*".equals(operator)) {
             return v1 * v2;
         }
-        if (operator == "-") {
+        if ("-".equals(operator)) {
             return v1 - v2;
         }
         return 0;
