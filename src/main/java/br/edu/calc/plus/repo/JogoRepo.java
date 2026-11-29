@@ -14,7 +14,7 @@ import br.edu.calc.plus.domain.dto.JogoListDTO;
 public interface JogoRepo extends JpaRepository<Jogo, Integer>{
 
 	String src = "br.edu.calc.plus.domain.dto.";
-	
+
 	@Query("select count(j) from Jogo j where j.resultado <> j.resposta")
 	long getAllErros();
 
@@ -30,12 +30,12 @@ public interface JogoRepo extends JpaRepository<Jogo, Integer>{
 	@Query("select count(j) from Jogo j where j.resultado = j.resposta and j.partida.usuario.id = :id")
 	long getAllAcertosUser(@Param("id") int id);
 
-	
-//	@Query("select new "+src+"JogoListDTO(j.partida.id, j.partida.data, j.partida.bonificacao, 0, 0 )  from Jogo j where j.partida.usuario.id = :id")
-//	List<JogoListDTO> getMeusJogos(@Param("id") long idUserLogado);
 
-	
-   
-    
+
+
+
+
+
+
 
 }

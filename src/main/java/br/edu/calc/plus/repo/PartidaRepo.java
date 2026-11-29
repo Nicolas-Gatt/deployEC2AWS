@@ -14,7 +14,7 @@ import br.edu.calc.plus.domain.dto.RankingDTO;
 public interface PartidaRepo extends JpaRepository<Partida, Integer>{
 
 	String src = "br.edu.calc.plus.domain.dto.";
-	
+
 	@Query("select sum(p.bonificacao) from Partida p")
 	Double getAllBonus();
 
@@ -30,6 +30,6 @@ public interface PartidaRepo extends JpaRepository<Partida, Integer>{
 			+ " from Partida p group by p.usuario.id, p.usuario.nome order by tot desc, tempoTot asc")
 	List<RankingDTO> getRanking();
 
-		  
+
 
 }

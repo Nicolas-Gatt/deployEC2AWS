@@ -18,7 +18,7 @@ public class UserDTO {
 	@NotEmpty
 	private String nome, login, senha,email;
 	private String cidade;
-	
+
 	@Past
 	@NotNull
 	@DateTimeFormat(iso = DateTimeFormat.ISO.DATE, pattern = "yyyy-MM-dd")

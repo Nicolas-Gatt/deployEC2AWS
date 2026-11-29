@@ -13,24 +13,24 @@ import br.edu.calc.plus.repo.UsuarioRepo;
 @Service
 public class UsuarioService {
 
-	
+
 	 @Autowired
 	 private UsuarioRepo uDao;
-	 
-	 
+
+
 	public long getCountUsers() {
-		
+
 		return uDao.count();
 	}
 
 
 	@Transactional
 	public void save(@Valid UserDTO usuario) {
-		
+
 		Usuario user = usuario.ConvertUsuario();
-		
+
 		uDao.save(user);
-		
+
 	}
 
 }

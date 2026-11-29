@@ -1,8 +1,8 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
+
+
+
+
+
 package br.edu.calc.plus.util;
 
 import java.math.BigDecimal;
@@ -15,10 +15,10 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Date;
 
-/**
- *
- * @author daves
- */
+
+
+
+
 public class Util {
 
     public static Date LocalDateTimeToDate(LocalDateTime dateToConvert) {
@@ -65,7 +65,7 @@ public class Util {
     }
 
 	public static String formatarData(LocalDateTime data) {
-				
+
 		return data.format( DateTimeFormatter.ofPattern("dd/MM/yyyy hh:mm:ss") );
 	}
 

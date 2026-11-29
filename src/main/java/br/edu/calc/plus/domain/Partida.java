@@ -1,13 +1,14 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
+
+
+
+
+
 package br.edu.calc.plus.domain;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 
 import javax.persistence.Basic;
 import javax.persistence.CascadeType;
@@ -27,10 +28,10 @@ import javax.xml.bind.annotation.XmlTransient;
 
 import br.edu.calc.plus.util.Util;
 
-/**
- *
- * @author daves
- */
+
+
+
+
 @Entity
 @XmlRootElement
 @NamedQueries({
@@ -49,7 +50,6 @@ public class Partida implements Serializable {
     @Basic(optional = false)
     @NotNull
     @Column(nullable = false)
-//    @Temporal(TemporalType.TIMESTAMP)
     private LocalDateTime data;
     @Basic(optional = false)
     @NotNull
@@ -151,7 +151,7 @@ public class Partida implements Serializable {
     public void setTempo(long tempo) {
         this.tempo = tempo;
     }
-    
+
     @Override
     public int hashCode() {
         int hash = 0;
@@ -161,15 +161,14 @@ public class Partida implements Serializable {
 
     @Override
     public boolean equals(Object object) {
-        // TODO: Warning - this method won't work in the case the id fields are not set
-        if (!(object instanceof Partida)) {
+        if (this == object) {
+            return true;
+        }
+        if (object == null || getClass() != object.getClass()) {
             return false;
         }
         Partida other = (Partida) object;
-        if ((this.id == null && other.id != null) || (this.id != null && !this.id.equals(other.id))) {
-            return false;
-        }
-        return true;
+        return Objects.equals(id, other.id);
     }
 
     @Override

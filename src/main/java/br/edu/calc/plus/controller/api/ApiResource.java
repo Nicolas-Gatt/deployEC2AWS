@@ -17,7 +17,7 @@ public class ApiResource {
 
     @Autowired
     JogoService jogoService;
-	
+
 	@GetMapping("/data")
 	public ResponseEntity<long[][]> getDataGraph() {
 
@@ -25,10 +25,10 @@ public class ApiResource {
 
             vetor[1] = jogoService.getAcertosUltimos10Dias();
             vetor[0] = jogoService.getErrosUltimos10Dias();
-            
+
             return ResponseEntity.ok(vetor);
 
 	}
 
-	
+
 }

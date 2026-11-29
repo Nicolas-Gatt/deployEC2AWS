@@ -10,6 +10,6 @@ public interface UsuarioRepo extends JpaRepository<Usuario, Integer>{
     public Optional<Usuario> findByNome(String nome);
 
 	public Optional<Usuario> findByLogin(String login);
-    
+
 
 }

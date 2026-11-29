@@ -21,19 +21,19 @@ public class HomeController {
 
     @Autowired
     LogadoUtil userLogado;
-    
+
     @Autowired
     UsuarioService userService;
     @Autowired
     PartidaService partidaService;
     @Autowired
     JogoService jogoService;
-        
-    
+
+
     @RequestMapping(path = {"/", "/home"}, method = {RequestMethod.GET, RequestMethod.POST})
     public String home(Authentication authentication, ModelMap model) {
 
-        //model.addAttribute("nome", userLogado.getNomeUserLogado(authentication) );
+
         model.addAttribute("numeroUsers", userService.getCountUsers() );
         model.addAttribute("premiacaoUsers", partidaService.getPremioUsers() );
         model.addAttribute("numeroErros",  jogoService.getAllErros() );

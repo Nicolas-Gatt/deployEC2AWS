@@ -20,7 +20,7 @@ public class JogoService {
 
 	@Autowired
 	private JogoRepo jDao;
-        
+
         @Autowired
         private Random rand;
 
@@ -84,7 +84,7 @@ public class JogoService {
 	}
 
 	public List<Jogo> criarJogosAleatorio(int idx, int idUser) {
-		List<Jogo> jogos = new ArrayList<>();		
+		List<Jogo> jogos = new ArrayList<>();
 		for (int j = 0; j < idx; j++) {
 			final int v1 = rand.nextInt(50);
 			final int v2 = rand.nextInt(50);

@@ -102,7 +102,7 @@ public class PartidaService {
 
 		Jogo j = p.getJogoList().get(posicao - 1);
 		j.setResposta(valor);
-		
+
 		if (j.isCorrect()) {
             p.addBonus(j.getBonus());
         } else {
@@ -127,14 +127,14 @@ public class PartidaService {
 		if (inicio == null) {
 			throw new Exception("horário de início inválido");
 		}
-		
+
 		long segundos = inicio.until(LocalDateTime.now(), ChronoUnit.SECONDS);
 		p.setTempo(Math.max(0, segundos));
-		
+
 		if (p.getAcertos() == p.getJogoList().size()) {
             p.setBonificacao(p.getBonificacao() * 2);
         }
-		
+
 		pDao.save(p);
 
 		return p;
@@ -152,7 +152,7 @@ public class PartidaService {
 	}
 
 	public List<RankingDTO> getRanking() {
-		
+
 		return pDao.getRanking();
 	}
 

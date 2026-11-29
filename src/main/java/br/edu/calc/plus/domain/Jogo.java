@@ -1,8 +1,8 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
+
+
+
+
+
 package br.edu.calc.plus.domain;
 
 import java.io.Serializable;
@@ -21,10 +21,10 @@ import javax.persistence.NamedQueries;
 import javax.persistence.NamedQuery;
 import javax.validation.constraints.NotNull;
 
-/**
- *
- * @author daves
- */
+
+
+
+
 @Entity
 @NamedQueries({
     @NamedQuery(name = "Jogo.findAll", query = "SELECT j FROM Jogo j")
@@ -54,10 +54,6 @@ public class Jogo implements Serializable {
     private double valor2;
     @Basic(optional = false)
     @NotNull
-//    @Size(min = 1, max = 2)
-//    @Column(nullable = false, length = 2)
-//    @Enumerated(EnumType.STRING)
-    //@Column(columnDefinition = "ENUM('+', '-', '/','*')")
     @Enumerated(EnumType.STRING)
     private EOperator operador;
     @Basic(optional = false)
@@ -170,15 +166,14 @@ public class Jogo implements Serializable {
 
     @Override
     public boolean equals(Object object) {
-        // TODO: Warning - this method won't work in the case the id fields are not set
-        if (!(object instanceof Jogo)) {
+        if (this == object) {
+            return true;
+        }
+        if (object == null || getClass() != object.getClass()) {
             return false;
         }
         Jogo other = (Jogo) object;
-        if ((this.idjogo == null && other.idjogo != null) || (this.idjogo != null && !this.idjogo.equals(other.idjogo))) {
-            return false;
-        }
-        return true;
+        return Objects.equals(idjogo, other.idjogo);
     }
 
     public boolean estaCerto() {

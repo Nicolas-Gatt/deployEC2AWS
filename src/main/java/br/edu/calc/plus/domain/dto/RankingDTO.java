@@ -1,17 +1,17 @@
 package br.edu.calc.plus.domain.dto;
 
 
-//@Builder
+
 public class RankingDTO {
 
 	private Integer idUser;
-	
+
 	private String nome;
-	
+
 	private double bonusTotal;
-	
+
 	private long competicoes;
-	
+
 	private long tempoTotal;
 
     public RankingDTO() {

@@ -18,17 +18,17 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import br.edu.calc.plus.domain.dto.UserDTO;
 import br.edu.calc.plus.service.UsuarioService;
 
-//@PreAuthorize("isAuthenticated()")
+
 @Controller
 @RequestMapping("/user")
 public class UsuarioController {
-        
+
     @Autowired
     UsuarioService userService;
     @Autowired
     private PasswordEncoder password;
-   
-    
+
+
     @GetMapping("")
     public String cadastro(@ModelAttribute("usuario") UserDTO usuario,
             ModelMap model) {
@@ -36,19 +36,19 @@ public class UsuarioController {
     }
 
     @PostMapping("")
-    public String saveUser( @Valid @ModelAttribute("usuario") UserDTO usuario, BindingResult result, 
+    public String saveUser( @Valid @ModelAttribute("usuario") UserDTO usuario, BindingResult result,
             RedirectAttributes attr, ModelMap model,Authentication authentication) {
 
         if (result.hasErrors()) {
             return "cadastro";
         }
-        
+
         usuario.setSenha( password.encode( usuario.getSenha() ) );
-        
+
         userService.save(usuario);
-                
+
         attr.addFlashAttribute("success", "cadastro criado com sucesso.");
-        
+
         return "redirect:/home";
     }
 

@@ -15,7 +15,7 @@ public class JogoListDTO {
 	private double bonificacao;
 
 	private int acertos, erros;
-	
+
 	private long tempo;
 
 	public String getDataFormatada() {
