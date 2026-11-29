@@ -1,0 +1,76 @@
+name: Pipeline CI/CD - CalculatorPlusWeb
+
+on:
+  push:
+    branches: [ develop, main ]
+
+jobs:
+  ci-qualidade:
+    name: CI - Build, Testes e Qualidade
+    # trava de seguranca: so roda no fork pessoal, nunca no repo original da turma
+    if: github.repository != 'gleonelClass/2026-vianna-teste-projeto-calculadora-web-group-22'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar Java 11
+        uses: actions/setup-java@v4
+        with:
+          java-version: '11'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Compilar e rodar testes unitarios + JaCoCo
+        run: mvn test jacoco:report -Dtest="!*Selenium*,!*Interface*" -Dsurefire.failIfNoSpecifiedTests=false
+
+      - name: Verificar padrao de codigo (Checkstyle)
+        run: mvn checkstyle:check
+
+      - name: Analise estatica (SpotBugs)
+        run: mvn spotbugs:check
+
+      - name: Gerar JAR da aplicacao
+        run: mvn package -DskipTests
+
+      - name: Guardar relatorios e JAR como artefatos
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidencias-ci
+          path: |
+            target/*.jar
+            target/site/jacoco/
+            target/checkstyle-result.xml
+            target/spotbugsXml.xml
+
+  cd-homologacao:
+    name: CD - Homologacao (develop)
+    needs: ci-qualidade
+    if: github.ref == 'refs/heads/develop' && github.repository != 'gleonelClass/2026-vianna-teste-projeto-calculadora-web-group-22'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar artefato JAR gerado pela CI
+        uses: actions/download-artifact@v4
+        with:
+          name: evidencias-ci
+
+      - name: Validar pacote de Homologacao
+        run: |
+          echo "JAR pronto para deploy na EC2 de Homologacao:"
+          ls -lh *.jar
+
+  cd-producao-build:
+    name: CD - Producao Passo 1 (Imagem Docker)
+    needs: ci-qualidade
+    if: github.ref == 'refs/heads/main' && github.repository != 'gleonelClass/2026-vianna-teste-projeto-calculadora-web-group-22'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar codigo
+        uses: actions/checkout@v4
+
+      - name: Build da imagem Docker de Producao
+        run: docker build -t calculator-plus-web:${{ github.sha }} .
