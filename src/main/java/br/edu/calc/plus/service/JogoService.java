@@ -87,9 +87,12 @@ public class JogoService {
 		List<Jogo> jogos = new ArrayList<>();
 		for (int j = 0; j < idx; j++) {
 			final int v1 = rand.nextInt(50);
-			final int v2 = rand.nextInt(50);
+			int v2 = rand.nextInt(50);
 			final int pos = rand.nextInt(4);
 			final EOperator op = EOperator.values()[pos];
+			if (op == EOperator.divisao && v2 == 0) {
+				v2 = 1;
+			}
 			Jogo jogo = new Jogo(null, v1, v2, op, op.calcular(v1, v2), -1111, 0);
 			jogo.setBonus(bonusInicial(op,idUser).doubleValue());
 			jogos.add(jogo);

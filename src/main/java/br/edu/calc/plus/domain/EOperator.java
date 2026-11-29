@@ -44,7 +44,7 @@ public enum EOperator {
         if ("+".equals(operator)) {
             return v1 + v2;
         } else if ("/".equals(operator)) {
-            return v2 == 0 ? 0 : (double) (v1 / v2);
+            return (double) (v1 / v2);
         }
         if ("*".equals(operator)) {
             return v1 * v2;
