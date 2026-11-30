@@ -11,7 +11,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.Arrays;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -102,7 +101,7 @@ class CompetitionCooldownUiTest {
                 "Teste",
                 LocalDate.of(1990, 1, 1)));
 
-    Partida partidaAnterior = new Partida(null, LocalDateTime.now().minusHours(2), 0, 120);
+    Partida partidaAnterior = new Partida(null, LocalDate.now().atTime(12, 0), 0, 120);
     partidaAnterior.setUsuario(usuario);
     partidaRepo.save(partidaAnterior);
   }
@@ -114,7 +113,7 @@ class CompetitionCooldownUiTest {
   }
 
   @Test
-  void usuarioQueCompetiuHaDuasHorasVeAvisoAoTentarIniciarOutraCompeticao() {
+  void usuarioQueJaCompetiuHojeVeAvisoAoTentarIniciarOutraCompeticao() {
     ChromeOptions options = new ChromeOptions();
     options.addArguments(
         Arrays.asList("--headless", "--disable-gpu", "--no-sandbox", "--window-size=1280,900"));
