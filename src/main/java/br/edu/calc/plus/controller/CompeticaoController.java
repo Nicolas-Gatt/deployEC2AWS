@@ -1,9 +1,11 @@
 package br.edu.calc.plus.controller;
 
+import br.edu.calc.plus.domain.Partida;
+import br.edu.calc.plus.service.JogoService;
+import br.edu.calc.plus.service.PartidaService;
+import br.edu.calc.plus.util.LogadoUtil;
 import java.time.LocalDateTime;
-
 import javax.servlet.http.HttpSession;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -15,118 +17,154 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import br.edu.calc.plus.domain.Partida;
-import br.edu.calc.plus.service.JogoService;
-import br.edu.calc.plus.service.PartidaService;
-import br.edu.calc.plus.util.LogadoUtil;
-
-
+/** Handles the user's competition history and active games. */
 @Controller
 @RequestMapping("/competicao")
 public class CompeticaoController {
 
-	@Autowired
-	JogoService jogoService;
+  @Autowired JogoService jogoService;
 
-	@Autowired
-	PartidaService partidaService;
+  @Autowired PartidaService partidaService;
 
-	@Autowired
-	LogadoUtil logado;
+  @Autowired LogadoUtil logado;
 
-	@GetMapping("")
-	public String meusJogos(ModelMap model, Authentication authentication) {
+  /**
+   * Displays the authenticated user's competition history.
+   *
+   * @param model the view model
+   * @param authentication the authenticated user
+   * @return the competition history view
+   */
+  @GetMapping("")
+  public String meusJogos(ModelMap model, Authentication authentication) {
 
-		model.addAttribute("lista", partidaService.getMeusJogos(logado.getIdUserLogado(authentication)));
+    model.addAttribute(
+        "lista", partidaService.getMeusJogos(logado.getIdUserLogado(authentication)));
 
-		return "minhasCompeticoes";
-	}
+    return "minhasCompeticoes";
+  }
 
-	@GetMapping("/{id}/detalhe")
-	public String detalhePartida(@PathVariable(name = "id", required = false) int id, ModelMap model, Authentication authentication, RedirectAttributes attr) {
+  /**
+   * Displays a competition owned by the authenticated user.
+   *
+   * @param id the competition identifier
+   * @param model the view model
+   * @param authentication the authenticated user
+   * @param attr redirect attributes for error feedback
+   * @return the detail view or the competition history redirect
+   */
+  @GetMapping("/{id}/detalhe")
+  public String detalhePartida(
+      @PathVariable(name = "id", required = false) int id,
+      ModelMap model,
+      Authentication authentication,
+      RedirectAttributes attr) {
 
-		Integer idUser = logado.getIdUserLogado(authentication);
+    Integer idUser = logado.getIdUserLogado(authentication);
 
-		Partida p;
-		try {
-			p = partidaService.getPartida(id, idUser);
-		} catch (Exception e) {
-			attr.addFlashAttribute("error", e.getMessage());
-			return "redirect:/competicao";
-		}
+    Partida p;
+    try {
+      p = partidaService.getPartida(id, idUser);
+    } catch (Exception e) {
+      attr.addFlashAttribute("error", e.getMessage());
+      return "redirect:/competicao";
+    }
 
-		model.addAttribute("partida", p);
+    model.addAttribute("partida", p);
 
-		return "detalheJogo";
-	}
+    return "detalheJogo";
+  }
 
-	@GetMapping("/new")
-	public String novoJogo(ModelMap model, Authentication authentication, RedirectAttributes attr, HttpSession sessao) {
+  /**
+   * Starts a new competition for the authenticated user.
+   *
+   * @param model the view model
+   * @param authentication the authenticated user
+   * @param attr redirect attributes for feedback
+   * @param sessao the user's HTTP session
+   * @return the game view or a redirect
+   */
+  @GetMapping("/new")
+  public String novoJogo(
+      ModelMap model, Authentication authentication, RedirectAttributes attr, HttpSession sessao) {
 
-		Integer idUser = logado.getIdUserLogado(authentication);
-		if (partidaService.userJaCompetiuHoje(idUser)) {
+    Integer idUser = logado.getIdUserLogado(authentication);
+    if (partidaService.userJaCompetiuHoje(idUser)) {
 
-			attr.addFlashAttribute("success", "Já Participou da competição hoje!!! Aguarde até amanhã");
-			return "redirect:/competicao";
+      attr.addFlashAttribute("success", "Já Participou da competição hoje!!! Aguarde até amanhã");
+      return "redirect:/competicao";
+    }
 
-		}
+    Partida p;
+    try {
+      p = partidaService.iniciarPartida(idUser);
+    } catch (Exception e) {
+      attr.addFlashAttribute("error", "Erro ao iniciar partida, " + e.getMessage());
+      return "redirect:/competicao";
+    }
 
-		Partida p;
-		try {
-			p = partidaService.iniciarPartida(idUser);
-		} catch (Exception e) {
-			attr.addFlashAttribute("error", "Erro ao iniciar partida, " + e.getMessage());
-			return "redirect:/competicao";
-		}
+    model.addAttribute("idPartida", p.getId());
+    model.addAttribute("jogo", p.getJogoList().get(0));
+    model.addAttribute("pergunta", 1);
+    sessao.setAttribute("tempoInicio", LocalDateTime.now());
 
-		model.addAttribute("idPartida", p.getId());
-		model.addAttribute("jogo", p.getJogoList().get(0));
-		model.addAttribute("pergunta", 1);
-		sessao.setAttribute("tempoInicio", LocalDateTime.now());
+    return "jogar";
+  }
 
+  /**
+   * Records an answer and advances to the next question or completes the game.
+   *
+   * @param cpResposta the submitted answer
+   * @param idp the competition identifier
+   * @param idjogo the game identifier
+   * @param pergunta the one-based question number
+   * @param model the view model
+   * @param authentication the authenticated user
+   * @param attr redirect attributes for feedback
+   * @param sessao the user's HTTP session
+   * @return the next game view or a redirect
+   */
+  @PostMapping("/next")
+  public String nextJogo(
+      @RequestParam(value = "cpResposta", required = true) String cpResposta,
+      @RequestParam(value = "idp", required = true) String idp,
+      @RequestParam(value = "idjogo", required = true) String idjogo,
+      @RequestParam(value = "perg", required = true) String pergunta,
+      ModelMap model,
+      Authentication authentication,
+      RedirectAttributes attr,
+      HttpSession sessao) {
 
-		return "jogar";
-	}
+    Integer idUser = logado.getIdUserLogado(authentication);
+    Partida p;
+    try {
+      int idPartida = Integer.parseInt(idp);
+      int idJogo = Integer.parseInt(idjogo);
+      int numPerg = Integer.parseInt(pergunta);
+      double valor = Double.parseDouble(cpResposta);
 
-	@PostMapping("/next")
-	public String nextJogo(@RequestParam(value = "cpResposta", required = true) String cpResposta,
-			@RequestParam(value = "idp", required = true) String idp,
-			@RequestParam(value = "idjogo", required = true) String idjogo,
-			@RequestParam(value = "perg", required = true) String pergunta, ModelMap model,
-			Authentication authentication, RedirectAttributes attr, HttpSession sessao) {
+      if (numPerg <= 0 || numPerg > 10) {
+        throw new Exception("Erro na passagem de parâmetro");
+      }
 
-		Integer idUser = logado.getIdUserLogado(authentication);
-		Partida p;
-		try {
-			int idPartida = Integer.parseInt(idp);
-			int idJogo = Integer.parseInt(idjogo);
-			int numPerg = Integer.parseInt(pergunta);
-			double valor = Double.parseDouble(cpResposta);
+      p = partidaService.savePartida(idPartida, idUser, numPerg, idJogo, valor);
 
-			if (numPerg <=0 || numPerg>10) {
-				throw new Exception("Erro na passagem de parâmetro");
-			}
+      if (numPerg == 10) {
+        LocalDateTime inicio = (LocalDateTime) sessao.getAttribute("tempoInicio");
+        partidaService.finalizaPartida(idPartida, idUser, inicio);
+        attr.addFlashAttribute("success", "Fim da participação por hoje, Até amanhã");
+        return "redirect:/competicao/" + idPartida + "/detalhe";
+      }
 
-			p = partidaService.savePartida(idPartida, idUser, numPerg, idJogo, valor);
+      numPerg++;
+      model.addAttribute("idPartida", p.getId());
+      model.addAttribute("jogo", p.getJogoList().get(numPerg - 1));
+      model.addAttribute("pergunta", numPerg);
 
-			if (numPerg == 10) {
-				LocalDateTime inicio = (LocalDateTime) sessao.getAttribute("tempoInicio");
-				partidaService.finalizaPartida(idPartida, idUser, inicio);
-				attr.addFlashAttribute("success", "Fim da participação por hoje, Até amanhã");
-				return "redirect:/competicao/"+idPartida+"/detalhe";
-			}
-
-			numPerg++;
-			model.addAttribute("idPartida", p.getId());
-			model.addAttribute("jogo", p.getJogoList().get(numPerg - 1));
-			model.addAttribute("pergunta", numPerg );
-
-			return "jogar";
-		} catch (Exception e) {
-			attr.addFlashAttribute("error", "Erro ao salvar a resposta, " + e.getMessage());
-			return "redirect:/competicao";
-		}
-
-	}
-
+      return "jogar";
+    } catch (Exception e) {
+      attr.addFlashAttribute("error", "Erro ao salvar a resposta, " + e.getMessage());
+      return "redirect:/competicao";
+    }
+  }
 }

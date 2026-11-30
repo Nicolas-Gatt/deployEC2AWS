@@ -2,7 +2,7 @@ name: Pipeline CI/CD - CalculatorPlusWeb
 
 on:
   push:
-    branches: [ develop, main ]
+    branches: [ develop, main, feature/deploy-ec2 ]
 
 jobs:
   ci-qualidade:
@@ -10,6 +10,8 @@ jobs:
     # trava de seguranca: so roda no fork pessoal, nunca no repo original da turma
     if: github.repository != 'gleonelClass/2026-vianna-teste-projeto-calculadora-web-group-22'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
 
     steps:
       - name: Baixar codigo
@@ -62,15 +64,29 @@ jobs:
           echo "JAR pronto para deploy na EC2 de Homologacao:"
           ls -lh *.jar
 
-  cd-producao-build:
-    name: CD - Producao Passo 1 (Imagem Docker)
+  publicar-imagem-ghcr:
+    name: CD - Publicar imagem no GHCR
     needs: ci-qualidade
-    if: github.ref == 'refs/heads/main' && github.repository != 'gleonelClass/2026-vianna-teste-projeto-calculadora-web-group-22'
+    if: github.repository != 'gleonelClass/2026-vianna-teste-projeto-calculadora-web-group-22'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
 
     steps:
       - name: Baixar codigo
         uses: actions/checkout@v4
 
-      - name: Build da imagem Docker de Producao
-        run: docker build -t calculator-plus-web:${{ github.sha }} .
+      - name: Login no GHCR
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_USER: ${{ github.actor }}
+        run: echo "$GHCR_TOKEN" | docker login ghcr.io --username "$GHCR_USER" --password-stdin
+
+      - name: Build e publicar imagem
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
+          TAG="sha-${GITHUB_SHA}"
+          docker build --pull --tag "$IMAGE:$TAG" .
+          docker push "$IMAGE:$TAG"
+          echo "Imagem publicada: $IMAGE:$TAG" >> "$GITHUB_STEP_SUMMARY"

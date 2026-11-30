@@ -1,0 +1,43 @@
+<FindBugsFilter>
+    <!-- JPA associations intentionally retain managed entity and collection references. -->
+    <Match>
+        <Class name="br.edu.calc.plus.domain.Jogo"/>
+        <Method name="getPartida"/>
+        <Bug pattern="EI_EXPOSE_REP"/>
+    </Match>
+    <Match>
+        <Class name="br.edu.calc.plus.domain.Jogo"/>
+        <Method name="setPartida"/>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
+    <Match>
+        <Class name="br.edu.calc.plus.domain.Partida"/>
+        <Method name="getJogoList"/>
+        <Bug pattern="EI_EXPOSE_REP"/>
+    </Match>
+    <Match>
+        <Class name="br.edu.calc.plus.domain.Partida"/>
+        <Method name="setJogoList"/>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
+    <Match>
+        <Class name="br.edu.calc.plus.domain.Partida"/>
+        <Method name="getUsuario"/>
+        <Bug pattern="EI_EXPOSE_REP"/>
+    </Match>
+    <Match>
+        <Class name="br.edu.calc.plus.domain.Partida"/>
+        <Method name="setUsuario"/>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
+    <Match>
+        <Class name="br.edu.calc.plus.domain.Usuario"/>
+        <Method name="getPartidaList"/>
+        <Bug pattern="EI_EXPOSE_REP"/>
+    </Match>
+    <Match>
+        <Class name="br.edu.calc.plus.domain.Usuario"/>
+        <Method name="setPartidaList"/>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
+</FindBugsFilter>

@@ -187,6 +187,7 @@
                         <phase>verify</phase>
                         <goals>
                             <goal>checkstyle</goal>
+                            <goal>check</goal>
                         </goals>
                     </execution>
                 </executions>
@@ -200,15 +201,16 @@
                     <effort>Default</effort>
                     <threshold>Medium</threshold>
                     <xmlOutput>true</xmlOutput>
+                    <excludeFilterFile>${project.basedir}/spotbugs-exclude.xml</excludeFilterFile>
                     <!--<htmlOutput>true</htmlOutput>-->
-                    <failOnError>false</failOnError>
+                    <failOnError>true</failOnError>
                 </configuration>
                 <executions>
                     <execution>
-                        <id>spotbugs-report</id>
+                        <id>spotbugs-check</id>
                         <phase>verify</phase>
                         <goals>
-                            <goal>spotbugs</goal>
+                            <goal>check</goal>
                         </goals>
                     </execution>
                 </executions>

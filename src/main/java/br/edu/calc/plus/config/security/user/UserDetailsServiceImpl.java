@@ -1,8 +1,3 @@
-
-
-
-
-
 package br.edu.calc.plus.config.security.user;
 
 import br.edu.calc.plus.domain.Usuario;
@@ -21,44 +16,40 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-
-
-
-
+/** Loads registered user details and assigns their application role. */
 @Service
 public class UserDetailsServiceImpl implements UserDetailsService {
 
-    @Value("${project.config.passwordAdmin}")
-    private String passwordValue;
-    @Value("${project.config.userAdmin}")
-    private String userValue;
-    @Autowired
-    private PasswordEncoder password;
-    @Autowired
-    private UsuarioRepo userRepo;
+  @Value("${project.config.userAdmin}")
+  private String userValue;
 
-    @Override
-    @Transactional(readOnly = true)
-    public UserDetails loadUserByUsername(String username) {
+  @Autowired private PasswordEncoder password;
+  @Autowired private UsuarioRepo userRepo;
 
-        Set<GrantedAuthority> grantedAuthorities = new HashSet<>();
-        Optional<Usuario> userC = userRepo.findByLogin(username);
+  @Override
+  @Transactional(readOnly = true)
+  public UserDetails loadUserByUsername(String username) {
 
-        if (userC.isPresent()) {
+    Set<GrantedAuthority> grantedAuthorities = new HashSet<>();
+    Optional<Usuario> userC = userRepo.findByLogin(username);
 
-            if (username.equals(userValue)) {
-                grantedAuthorities.add(new SimpleGrantedAuthority("ROLE_ADMIN"));
+    if (userC.isPresent()) {
 
+      if (username.equals(userValue)) {
+        grantedAuthorities.add(new SimpleGrantedAuthority("ROLE_ADMIN"));
 
-
-            } else {
-                grantedAuthorities.add(new SimpleGrantedAuthority("ROLE_CLIENTE"));
-            }
-            return new UserLogado(userC.get().getId(), userC.get().getNome(),
-            		userC.get().getEmail(),username, userC.get().getSenha(), grantedAuthorities );
-        } else {
-            throw new UsernameNotFoundException(username);
-        }
+      } else {
+        grantedAuthorities.add(new SimpleGrantedAuthority("ROLE_CLIENTE"));
+      }
+      return new UserLogado(
+          userC.get().getId(),
+          userC.get().getNome(),
+          userC.get().getEmail(),
+          username,
+          userC.get().getSenha(),
+          grantedAuthorities);
+    } else {
+      throw new UsernameNotFoundException(username);
     }
-
+  }
 }

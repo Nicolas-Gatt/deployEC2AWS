@@ -1,15 +1,10 @@
-
-
-
-
-
 package br.edu.calc.plus.domain;
 
+import br.edu.calc.plus.util.Util;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
-
 import javax.persistence.Basic;
 import javax.persistence.CascadeType;
 import javax.persistence.Column;
@@ -26,162 +21,182 @@ import javax.validation.constraints.NotNull;
 import javax.xml.bind.annotation.XmlRootElement;
 import javax.xml.bind.annotation.XmlTransient;
 
-import br.edu.calc.plus.util.Util;
-
-
-
-
-
+/** Represents a user's competition attempt and its associated games. */
 @Entity
 @XmlRootElement
 @NamedQueries({
-    @NamedQuery(name = "Partida.findAll", query = "SELECT p FROM Partida p")
-    , @NamedQuery(name = "Partida.findById", query = "SELECT p FROM Partida p WHERE p.id = :id")
-    , @NamedQuery(name = "Partida.findByData", query = "SELECT p FROM Partida p WHERE p.data = :data")
-    , @NamedQuery(name = "Partida.findByBonificacao", query = "SELECT p FROM Partida p WHERE p.bonificacao = :bonificacao")})
+  @NamedQuery(name = "Partida.findAll", query = "SELECT p FROM Partida p"),
+  @NamedQuery(name = "Partida.findById", query = "SELECT p FROM Partida p WHERE p.id = :id"),
+  @NamedQuery(name = "Partida.findByData", query = "SELECT p FROM Partida p WHERE p.data = :data"),
+  @NamedQuery(
+      name = "Partida.findByBonificacao",
+      query = "SELECT p FROM Partida p WHERE p.bonificacao = :bonificacao")
+})
 public class Partida implements Serializable {
 
-    private static final long serialVersionUID = 1L;
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Basic(optional = false)
-    @Column(nullable = false)
-    private Integer id;
-    @Basic(optional = false)
-    @NotNull
-    @Column(nullable = false)
-    private LocalDateTime data;
-    @Basic(optional = false)
-    @NotNull
-    @Column(nullable = false)
-    private double bonificacao;
-    @Basic(optional = false)
-    @NotNull
-    @Column(nullable = false, columnDefinition = "INT(11)")
-    private long tempo;
-    @OneToMany(cascade = CascadeType.ALL, mappedBy = "partida")
-    private List<Jogo> jogoList;
-    @JoinColumn(name = "usuario", referencedColumnName = "id", nullable = false)
-    @ManyToOne(optional = false)
-    private Usuario usuario;
+  private static final long serialVersionUID = 1L;
 
-    public Partida() {
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  @Basic(optional = false)
+  @Column(nullable = false)
+  private Integer id;
+
+  @Basic(optional = false)
+  @NotNull
+  @Column(nullable = false)
+  private LocalDateTime data;
+
+  @Basic(optional = false)
+  @NotNull
+  @Column(nullable = false)
+  private double bonificacao;
+
+  @Basic(optional = false)
+  @NotNull
+  @Column(nullable = false, columnDefinition = "INT(11)")
+  private long tempo;
+
+  @OneToMany(cascade = CascadeType.ALL, mappedBy = "partida")
+  private List<Jogo> jogoList;
+
+  @JoinColumn(name = "usuario", referencedColumnName = "id", nullable = false)
+  @ManyToOne(optional = false)
+  private Usuario usuario;
+
+  public Partida() {}
+
+  public Partida(Integer id) {
+    this.id = id;
+  }
+
+  /**
+   * Creates a competition with its identifier, start time, bonus, and elapsed time.
+   *
+   * @param id the competition identifier
+   * @param data the competition date and time
+   * @param bonificacao the accumulated bonus
+   * @param tempo the elapsed time in seconds
+   */
+  public Partida(Integer id, LocalDateTime data, double bonificacao, long tempo) {
+    this.id = id;
+    this.data = data;
+    this.bonificacao = bonificacao;
+    this.tempo = tempo;
+  }
+
+  /**
+   * Counts the correctly answered games.
+   *
+   * @return the number of correct answers
+   */
+  public int getAcertos() {
+    int tot = 0;
+    for (Jogo jogo : jogoList) {
+      tot += jogo.estaCerto() ? 1 : 0;
     }
+    return tot;
+  }
 
-    public Partida(Integer id) {
-        this.id = id;
+  /**
+   * Counts the incorrectly answered games.
+   *
+   * @return the number of incorrect answers
+   */
+  public int getErros() {
+    int tot = 0;
+    for (Jogo jogo : jogoList) {
+      tot += !jogo.estaCerto() ? 1 : 0;
     }
+    return tot;
+  }
 
-    public Partida(Integer id, LocalDateTime data, double bonificacao, long tempo) {
-        this.id = id;
-        this.data = data;
-        this.bonificacao = bonificacao;
-        this.tempo = tempo;
+  public String getDataFormatada() {
+    return Util.formatarData(data);
+  }
+
+  public String getBonificacaoFormatada() {
+    return Util.formatarMoeda(bonificacao);
+  }
+
+  public Integer getId() {
+    return id;
+  }
+
+  public void setId(Integer id) {
+    this.id = id;
+  }
+
+  public LocalDateTime getData() {
+    return data;
+  }
+
+  public void setData(LocalDateTime data) {
+    this.data = data;
+  }
+
+  public double getBonificacao() {
+    return bonificacao;
+  }
+
+  public void setBonificacao(double bonificacao) {
+    this.bonificacao = bonificacao;
+  }
+
+  @XmlTransient
+  public List<Jogo> getJogoList() {
+    return jogoList;
+  }
+
+  public void setJogoList(List<Jogo> jogoList) {
+    this.jogoList = jogoList;
+  }
+
+  public Usuario getUsuario() {
+    return usuario;
+  }
+
+  public void setUsuario(Usuario usuario) {
+    this.usuario = usuario;
+  }
+
+  public long getTempo() {
+    return tempo;
+  }
+
+  public void setTempo(long tempo) {
+    this.tempo = tempo;
+  }
+
+  @Override
+  public int hashCode() {
+    int hash = 0;
+    hash += (id != null ? id.hashCode() : 0);
+    return hash;
+  }
+
+  @Override
+  public boolean equals(Object object) {
+    if (this == object) {
+      return true;
     }
-
-    public int getAcertos() {
-        int tot = 0;
-        for (Jogo jogo : jogoList) {
-            tot += jogo.estaCerto() ? 1 : 0;
-        }
-        return tot;
+    if (object == null || getClass() != object.getClass()) {
+      return false;
     }
+    Partida other = (Partida) object;
+    return Objects.equals(id, other.id);
+  }
 
-    public int getErros() {
-        int tot = 0;
-        for (Jogo jogo : jogoList) {
-            tot += !jogo.estaCerto() ? 1 : 0;
-        }
-        return tot;
-    }
+  @Override
+  public String toString() {
+    return "br.edu.vianna.plus.calculatorplus.domain.Partida[ id=" + id + " ]";
+  }
 
-    public String getDataFormatada() {
-        return Util.formatarData(data);
-    }
+  public void addBonus(double bonus) {
+    bonificacao += bonus;
+  }
 
-    public String getBonificacaoFormatada() {
-        return Util.formatarMoeda(bonificacao);
-    }
-
-    public Integer getId() {
-        return id;
-    }
-
-    public void setId(Integer id) {
-        this.id = id;
-    }
-
-    public LocalDateTime getData() {
-        return data;
-    }
-
-    public void setData(LocalDateTime data) {
-        this.data = data;
-    }
-
-    public double getBonificacao() {
-        return bonificacao;
-    }
-
-    public void setBonificacao(double bonificacao) {
-        this.bonificacao = bonificacao;
-    }
-
-    @XmlTransient
-    public List<Jogo> getJogoList() {
-        return jogoList;
-    }
-
-    public void setJogoList(List<Jogo> jogoList) {
-        this.jogoList = jogoList;
-    }
-
-    public Usuario getUsuario() {
-        return usuario;
-    }
-
-    public void setUsuario(Usuario usuario) {
-        this.usuario = usuario;
-    }
-
-    public long getTempo() {
-        return tempo;
-    }
-
-    public void setTempo(long tempo) {
-        this.tempo = tempo;
-    }
-
-    @Override
-    public int hashCode() {
-        int hash = 0;
-        hash += (id != null ? id.hashCode() : 0);
-        return hash;
-    }
-
-    @Override
-    public boolean equals(Object object) {
-        if (this == object) {
-            return true;
-        }
-        if (object == null || getClass() != object.getClass()) {
-            return false;
-        }
-        Partida other = (Partida) object;
-        return Objects.equals(id, other.id);
-    }
-
-    @Override
-    public String toString() {
-        return "br.edu.vianna.plus.calculatorplus.domain.Partida[ id=" + id + " ]";
-    }
-
-    public void addBonus(double bonus) {
-        bonificacao += bonus;
-    }
-
-    public void removeBonus(double bonus) {
-        bonificacao -= bonus;
-    }
-
+  public void removeBonus(double bonus) {
+    bonificacao -= bonus;
+  }
 }
